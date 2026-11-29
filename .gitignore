@@ -1,0 +1,6 @@
+# local runtime state / caches
+*.log
+.DS_Store
+__pycache__/
+node_modules/
+*.swp
