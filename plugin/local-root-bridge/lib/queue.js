@@ -5,7 +5,7 @@ import { randomUUID, createHash } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { StringDecoder } from 'node:string_decoder'
 
-export const base = path.join(process.env.HOME || '/root', 'rootctl', 'review1')
+export const base = path.join(process.env.HOME || '/root', 'rootctl', 'rb2')
 const jobs = path.join(base, 'jobs')
 const fifo = path.join(base, 'wake')
 const flags = fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK
@@ -97,8 +97,8 @@ function meta (file) {
 }
 export function status () {
   const raw = meta(path.join(base, 'status'))
-  const match = /^review1 (\d+-\d+) (\d+\.\d+\.\d+) (\d+) (\d+) (\d+) ([-a-z0-9]+) (-|\d+)$/.exec(raw)
-  if (!match) return { online: false, note: raw.startsWith('stopped') ? '守护已停止' : '未收到 review1 握手，请检查模块版本和队列路径' }
+  const match = /^rb2 (\d+-\d+) (\d+\.\d+\.\d+) (\d+) (\d+) (\d+) ([-a-z0-9]+) (-|\d+)$/.exec(raw)
+  if (!match) return { online: false, note: raw.startsWith('stopped') ? '守护已停止' : '未收到握手，请检查模块版本和队列路径' }
   const [, gen, version, time, count, fail, busy, last] = match
   const age = Math.floor(Date.now() / 1000) - Number(time)
   const online = age >= -5 && age <= 60 && fifoOK()

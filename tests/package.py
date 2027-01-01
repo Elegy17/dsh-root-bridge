@@ -1,4 +1,4 @@
-"""Build and verify both review1 archives, without installing or flashing."""
+"""Build and verify module and plugin archives, without installing or flashing."""
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -33,10 +33,10 @@ if __name__ == '__main__':
     prop = dict(line.split('=', 1) for line in (MODULE / 'module.prop').read_text().splitlines() if '=' in line)
     plugin = json.loads((PLUGIN / 'local-root-bridge/package.json').read_text())
     if '--plugin-only' not in sys.argv[2:]:
-        package(out, f"dsh-root-bridge-module-{prop['version']}-vc{prop['versionCode']}-review1.zip", MODULE, [
+        package(out, f"dsh-root-bridge-module-{prop['version']}.zip", MODULE, [
             'module.prop', 'customize.sh', 'service.sh', 'dsh-root.sh', 'uninstall.sh', 'README.md',
         ])
-    package(out, f"dsh-root-bridge-plugin-{plugin['version']}-review1-countdown.zip", PLUGIN, [
+    package(out, f"dsh-root-bridge-plugin-{plugin['version']}.zip", PLUGIN, [
         '安装说明.md', 'local-root-bridge/package.json', 'local-root-bridge/cordis.patch.yml',
         'local-root-bridge/lib/index.js', 'local-root-bridge/lib/queue.js',
         'local-root-bridge/lib/approval.js', 'local-root-bridge/lib/cli.js', 'rootctl/root-run.sh', 'skills/root-bridge/SKILL.md',

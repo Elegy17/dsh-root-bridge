@@ -25,7 +25,7 @@ apply(ctx)
 const sheet = panels['root-review']
 const display = (feed,scope={}) => { let value; const stop = feed(scope, v=>{value=v}); stop(); return value }
 const now = () => Math.floor(Date.now()/1000)
-const status = id => fs.writeFileSync(q.base+'/status',`review1 1-2 1.3.0 ${now()} 0 0 ${id} -`)
+const status = id => fs.writeFileSync(q.base+'/status',`rb2 1-2 2.0.0 ${now()} 0 0 ${id} -`)
 const tick = async fn => {
   for(let i=0;i<80;i++){ if(fn()) return; await sleep(25) }
   assert.fail('timeout waiting for '+fn)

@@ -29,7 +29,7 @@ const script = fs.readFileSync(project + 'ksu-module/dsh-root.sh', 'utf8')
   .replace('exec "$SH" "$MODDIR/dsh-root.sh"', `exec "${sh}" "$MODDIR/dsh-root.sh"`)
 assert.ok(script.includes(`BASE='${q.base}'`) && !script.includes('BASE=/data/user/'))
 fs.writeFileSync(daemon, script)
-fs.writeFileSync(home + '/module.prop', 'version=1.3.0\n')
+fs.writeFileSync(home + '/module.prop', 'version=2.0.0\n')
 const children = new Set()
 const errors = []
 const tools = {}
@@ -63,7 +63,7 @@ async function approve (id) {
   assert.ok(entry)
   assert.match(panel.actions.approve(scope, { value: entry.action.args }).toast, /已提交/)
 }
-test('isolated review1 bridge', { timeout: 80000 }, async t => {
+test('isolated root bridge', { timeout: 80000 }, async t => {
   t.after(async () => {
     await Promise.all([...children].map(async p => { const ended = once(p,'exit'); p.kill('SIGTERM'); await ended }))
     fs.rmSync(home, { recursive:true, force:true })

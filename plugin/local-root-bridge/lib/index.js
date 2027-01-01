@@ -203,7 +203,7 @@ function panelData (ui, settings, reviewer, scope) {
     pagination: `${ui.failed ? '异常' : '全部'} · ${history.length} 条 · ${ui.offset+1}/${total}`,
     info: [['插件', version], ['模块', info.version || '—'], ['握手', info.gen || '—'], ['心跳', info.age == null ? '—' : `${info.age}s`], ['作者', author]],
     checks: [{ title: fifoOK() ? '唤醒管道正常' : '唤醒管道异常', tone: fifoOK() ? 'good' : 'bad' },
-      { title: info.online ? 'review1 协议就绪' : '请检查配套模块、路径和心跳', tone: info.online ? 'good' : 'warn' }],
+      { title: info.online ? '守护握手就绪' : '请检查配套模块、路径和心跳', tone: info.online ? 'good' : 'warn' }],
     settings: [['预览上限', `${settings.limit / 1024} KiB`], ['刷新间隔', `${settings.interval/1000} 秒`], ['记录保留期', `${settings.retention} 小时`]],
   }
 }

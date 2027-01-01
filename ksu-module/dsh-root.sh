@@ -1,7 +1,7 @@
 #!/system/bin/sh
-# Review/1: deliberately isolated from both legacy in/*.sh and v2 queues.
+# DSH Root Bridge daemon. Owns an isolated queue and a single execution lock.
 MODDIR=${0%/*}
-BASE=/data/user/0/io.github.ccch1mneyyy.dsh_app/files/runtime/rootfs/root/rootctl/review1
+BASE=/data/user/0/io.github.ccch1mneyyy.dsh_app/files/runtime/rootfs/root/rootctl/rb2
 # Android may alias user 0 to /data/data. Resolve that OS prefix only.
 case "$BASE" in
   /data/user/0/*)
@@ -64,7 +64,7 @@ at_base() {
   cd -P "$BASE" && [ "$PWD" = "$BASE" ] && [ ! -L jobs ]
 }
 heartbeat() {
-  (at_base && printf '%s %s %s %s %s %s %s %s\n' review1 "$GEN" "$VERSION" "$(date +%s)" "$COUNT" "$FAIL" "$BUSY" "$LAST" | publish status)
+  (at_base && printf '%s %s %s %s %s %s %s %s\n' rb2 "$GEN" "$VERSION" "$(date +%s)" "$COUNT" "$FAIL" "$BUSY" "$LAST" | publish status)
 }
 # state is a single commit record. A missing code is never success.
 state() {
@@ -241,7 +241,7 @@ scan() {
     cd "$MODDIR" || exit 1
   done
 }
-log 'waiting for review1 queue'
+log 'waiting for rb2 queue'
 while enabled && { [ ! -d "$JOBS" ] || [ ! -p "$FIFO" ]; }; do sleep 2; done
 enabled || exit 0
 [ "$(cd -P "$JOBS" && pwd -P)" = "$JOBS" ] && [ ! -L "$FIFO" ] || exit 1
