@@ -1,70 +1,17 @@
 ---
 name: root-bridge
-description: 手机 root 执行通道 DSH Root Bridge 的用法：用 root_run 工具或把命令写成脚本交给 root 桥，在 Android 侧以 uid=0 执行并拿回输出与退出码。用户要读 /data、跑 pm/settings/logcat、改 hosts、动系统文件等需要 root 的操作，或问 root 桥在不在线时，先加载它。Use DSH Root Bridge to run a script as root on this Android phone from the local engine.
-whenToUse: The person needs root on this phone (read /data or app private data, pm, settings, logcat, hosts, system files), or asks whether the root bridge is online.
+description: DSH Go 本机 Root 桥 review1 的状态、用户确认、任务查询与取消说明。仅在用户明确需要已安装的本机桥时使用。
 ---
 
-# root 桥（DSH Root Bridge）
+# Root 桥 · review1
 
-一条本地 root 执行通道，只在 DSH Go 的本机引擎里可用
+只在用户明确要求的范围内使用。先说明命令目的、影响和可撤销性，优先用普通权限的只读方法。不得自行批准、伪造面板操作、手工写队列文件或更换通道重试。
 
-请求脚本放在引擎的 `~/rootctl/in/`，Android 侧的 root 守护醒来执行，结果和退出码写回 `~/rootctl/`
-
-## 优先用 root_run 工具
-
-对话里直接以 root 执行命令，用 `root_run` 工具（command 一条、description 一句话）。结果是退出码、输出和耗时，手机上画成工具卡片。桥离线时返回 `error=offline`，不要重试，提示用户检查模块。
-
-面板里也能操作：重启守护、清空日志、本地自检、重建队列。
-
-## 先看在线
-
-```sh
-date +%s; cat ~/rootctl/status/alive 2>/dev/null; cat ~/rootctl/status/stat 2>/dev/null
-```
-
-- `alive` 与当前时间相差超过 180 秒就是离线。离线时先确认 Magisk 模块 `dsh_root_bridge` 已启用、手机重启过、屏幕解锁并打开过 DSH Go
-- `stat`（模块 1.3.0+）：`count` 累计执行、`fail` 失败数、`busy` 执行中的请求、`last` 最近退出码
-
-## 手动调用
-
-```sh
-printf 'id\ngetenforce\n' | bash ~/rootctl/root-run.sh
-```
-
-多行：
-
-```sh
-cat <<'EOF' | bash ~/rootctl/root-run.sh
-pm list packages -3 | head
-settings get global adb_enabled
-tail -n 50 /data/adb/dsh_root_bridge.log
-EOF
-```
-
-- stdout/stderr 原样返回，退出码跟请求脚本一致
-- 单条命令 600 秒超时，长任务拆开或放后台
-- 脚本在 Android 侧以 uid=0 运行（su:s0，SELinux Enforcing），不是 Ubuntu 环境里的 root
-- 命令用 Android 的 `/system/bin`，路径是 Android 路径（`/data`、`/sdcard` 等）
-- 工作目录不确定，统一写绝对路径
-- 一次往返两三百毫秒，零碎命令合并进一个脚本
-
-## 常用
-
-- 看进程：`ps -A | grep 包名`
-- 读 App 私有数据：`ls -la /data/user/0/<包名>/`
-- 系统开关：`settings get|put global|system|secure <键> <值>`
-- 抓日志：`logcat -d -t 200`
-- 系统级截图：`screencap -p /sdcard/Download/1.png`
-- 改 hosts：改之前先说清改什么、怎么恢复
-
-## 审计
-
-- 模块日志 `/data/adb/dsh_root_bridge.log` 记录每条命令摘要（前 120 字节）和退出码
-- 状态条显示「执行中」和累计次数；面板显示排队数、失败数与最近执行
-
-## 安全边界
-
-- 只在用户明确要求，或说明目的并得到同意后使用
-- 改系统文件、删数据、装证书、动 Magisk 模块前，讲清做什么、影响范围、怎么撤回，等确认
-- 不主动执行会破坏系统或泄露数据的命令
-- 报错原样反馈，不猜路径硬试
+- 状态：原生面板「诊断」查看模块版本、启动代号、心跳和 FIFO。首次点「初始化或检查队列」。不兼容旧 v1、v2，不自动降级。
+- `root_run`：参数 `command`、`description`，可选 `run_in_background` 与 `timeout_ms`。默认 15000 毫秒，范围 1000–600000，向上取整到秒；排队、确认和执行分别处理。后台也有执行限时。命令最多 8192 字节，禁止含密钥或凭据。
+- 默认每条任务都须用户核对并允许。仅 `id`、`id -u`、`id -g`、`uname -r`、`uname -m`、`uptime` 可由用户明确选择「会话授权」或「会话拒绝」，仅限当前活动主会话的相同命令。可从聊天页 Root 桥 → 概览撤销，不跨引擎重启。等待审批最多 120 秒，拒绝后停止，不要重复请求。命令行、长命令或交互不可用时可点待确认状态条进入完整授权页。不要替用户回答或绕过确认。
+- `root_run_poll`：使用返回的 `job_id` 查询，`timeout_ms` 只限制当前轮询等待。`root_tail`：查看已发布的末尾输出，`lines` 范围 1–500，不提供执行中实时流。
+- `root_run_cancel`：请求取消，只有 `cancelled` 是取消终态，`cancel_pending` 仍需核对。取消不会撤销已生效的操作。
+- 只有 `done` 状态并且 `code` 为 0 才算成功；`done: true` 字段仅表示结束，不等于成功。遇到 `unknown`、`interrupted`、`timeout`、`output_error`、`output_cap` 等先核对副作用，不要自动重跑。中断任务不会自动重新投递。
+- 输出为 stdout 与 stderr 合并文本。守护限制 8 MiB，工具预览最多 64 KiB。拒绝、超时、任务不存在或退出码无效都不能当成退出码 0。
+- 开启面板与自检不执行 Root 命令。任务详情可能包含敏感输出，不主动转发。只在用户要求时清理过期的终态记录。

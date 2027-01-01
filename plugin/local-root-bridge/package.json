@@ -19,7 +19,7 @@
     "icon": "terminal",
     "contributes": {
       "composer.strip": [
-        { "id": "root-status", "icon": "terminal", "panel": "root-panel" }
+        { "id": "root-status", "icon": "terminal" }
       ],
       "panels": [
         {
@@ -27,6 +27,13 @@
           "title": { "zh": "root 桥", "en": "Root bridge" },
           "icon": "terminal",
           "placement": ["features", "chat.panel"]
+        },
+        {
+          "id": "root-review",
+          "title": { "zh": "Root 授权", "en": "Root request" },
+          "icon": "pending",
+          "placement": ["chat.panel"],
+          "presentation": "sheet"
         }
       ]
     }
